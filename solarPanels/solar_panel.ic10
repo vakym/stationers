@@ -1,31 +1,32 @@
-alias SOLAR_DATA d0
-alias VERT_DISP_NOW d1
-alias HORI_DISP_NOW d2
-alias SolarPanel d3
-alias HashPanel r15
-alias HasSun r14 
-alias HasSunNow r13
-alias HORI_DISP_CURRECT d4
-alias VERT_DISP_CURRECT d5
-alias VERT_ANG_NOW r0
-alias HORI_ANG_NOW r1
-alias VERT_ANG_CORRECT r2
-alias HORI_ANG_CORRECT r3
-alias PanelParkingPositionHori r12
-alias PanelParkingPositionVert r11
-alias PanelParkingPosition r10
+alias SolarData d0 #солнечный датчик
+alias VerticalDisplayNow d1 #дисплей для отображения текущего вертикального угла на солнце
+alias HorizontalDisplayNow d2 #дисплей для отображения текущего горизонтального угла на солнце
+alias SolarPanel d3 #одна из солнечных панелей (нужна для получения корректного хэше предмета)
+alias HashPanel r15 #хэш солнечной панели
+alias HasSunNow r13 #есть-ли солнце на текущий момент
+alias HorizontalDisplayCorrect d4 #дисплей для отображения расчитанного горизонтального угла на солнце
+alias VerticalDisplayCorrect d5 #дисплей для отображения расчитанного вертикального угла на солнце
+alias VerticalAngleNow r0 #текущий вертикальный угол на солнце
+alias HorizontalAngleNow r1 #текущий горизонтальный угол на солнце
+alias VerticalAngleCorrect r2 #расчитанный вертикальный угол на солнце
+alias HorizontalAngleCorrect r3 #расчитанный горизонтальный угол на солнце
+alias PanelParkingPositionHori r12 #Константа. вертикальный угол парковочной позиции
+alias PanelParkingPositionVert r11 #Константа. горизонтальный угол парковочной позиции
+alias PanelParkingPosition r10 #флаг. Находятся-ли панели в парковочной позиции
+
+#загружаем константы
 l HashPanel SolarPanel PrefabHash
 move PanelParkingPositionHori 90
 move PanelParkingPositionVert 15
 move PanelParkingPosition 0
-main:
 
+main:
 yield
-l HasSunNow SOLAR_DATA Activate
-beq HasSunNow 1 controlSolarPanel
-beq PanelParkingPosition 1 end
-move VERT_ANG_CORRECT PanelParkingPositionVert
-move HORI_ANG_CORRECT PanelParkingPositionHori
+l HasSunNow SolarData Activate
+beq HasSunNow 1 controlSolarPanel #если сейчас светит солнце, то идем сразу в controlSolarPanel для управления панелями
+beq PanelParkingPosition 1 end #инчае, если сейчас панели в парковочной позиции, то идем в конец программы
+move VerticalAngleCorrect PanelParkingPositionVert
+move HorizontalAngleCorrect PanelParkingPositionHori
 jal SetPanels
 move PanelParkingPosition 1
 controlSolarPanel:
@@ -37,26 +38,29 @@ jal SetPanels
 end:
 j main
 
-
+#загружаем текущие углы на солнце
 LoadData:
-l VERT_ANG_NOW SOLAR_DATA Vertical
-l HORI_ANG_NOW SOLAR_DATA Horizontal
+l VerticalAngleNow SolarData Vertical
+l HorizontalAngleNow SolarData Horizontal
 j ra
 
-
+#Вычисляем правильные углы для панелей
 CalcAngle:
-add HORI_ANG_CORRECT HORI_ANG_NOW 90
-move VERT_ANG_CORRECT VERT_ANG_NOW
+add HorizontalAngleCorrect HorizontalAngleNow 90
+move VerticalAngleCorrect VerticalAngleNow
 j ra
 
+
+#выводим данные на дисплеи
 WriteToDisp: 
-s VERT_DISP_NOW Setting VERT_ANG_NOW
-s HORI_DISP_NOW Setting HORI_ANG_NOW
-s HORI_DISP_CURRECT Setting HORI_ANG_CORRECT
-s VERT_DISP_CURRECT Setting VERT_ANG_CORRECT
+s VerticalDisplayNow Setting VerticalAngleNow
+s HorizontalDisplayNow Setting HorizontalAngleNow
+s HorizontalDisplayCorrect Setting HorizontalAngleCorrect
+s VerticalDisplayCorrect Setting VerticalAngleCorrect
 j ra
 
+#устанавливаем панели в заданные углы
 SetPanels:
-sb HashPanel Vertical VERT_ANG_CORRECT
-sb HashPanel Horizontal HORI_ANG_CORRECT
+sb HashPanel Vertical VerticalAngleCorrect
+sb HashPanel Horizontal HorizontalAngleCorrect
 j ra
