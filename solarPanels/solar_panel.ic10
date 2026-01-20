@@ -47,7 +47,7 @@ j ra
 #Вычисляем правильные углы для панелей
 CalcAngle:
 add HorizontalAngleCorrect HorizontalAngleNow 90
-sub VerticalAngleCorrect VerticalAngleNow - 90
+sub VerticalAngleCorrect VerticalAngleNow 90
 abs VerticalAngleCorrect VerticalAngleCorrect
 j ra
 
