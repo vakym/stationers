@@ -48,6 +48,7 @@ j ra
 CalcAngle:
 add HorizontalAngleCorrect HorizontalAngleNow 90
 move VerticalAngleCorrect VerticalAngleNow
+#TODO нужно сделать расчет вертикального угла
 j ra
 
 
