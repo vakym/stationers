@@ -1,0 +1,62 @@
+alias SOLAR_DATA d0
+alias VERT_DISP_NOW d1
+alias HORI_DISP_NOW d2
+alias SolarPanel d3
+alias HashPanel r15
+alias HasSun r14 
+alias HasSunNow r13
+alias HORI_DISP_CURRECT d4
+alias VERT_DISP_CURRECT d5
+alias VERT_ANG_NOW r0
+alias HORI_ANG_NOW r1
+alias VERT_ANG_CORRECT r2
+alias HORI_ANG_CORRECT r3
+alias PanelParkingPositionHori r12
+alias PanelParkingPositionVert r11
+alias PanelParkingPosition r10
+l HashPanel SolarPanel PrefabHash
+move PanelParkingPositionHori 90
+move PanelParkingPositionVert 15
+move PanelParkingPosition 0
+main:
+
+yield
+l HasSunNow SOLAR_DATA Activate
+beq HasSunNow 1 controlSolarPanel
+beq PanelParkingPosition 1 end
+move VERT_ANG_CORRECT PanelParkingPositionVert
+move HORI_ANG_CORRECT PanelParkingPositionHori
+jal SetPanels
+move PanelParkingPosition 1
+controlSolarPanel:
+move PanelParkingPosition 0
+jal LoadData
+jal CalcAngle
+jal WriteToDisp
+jal SetPanels
+end:
+j main
+
+
+LoadData:
+l VERT_ANG_NOW SOLAR_DATA Vertical
+l HORI_ANG_NOW SOLAR_DATA Horizontal
+j ra
+
+
+CalcAngle:
+add HORI_ANG_CORRECT HORI_ANG_NOW 90
+move VERT_ANG_CORRECT VERT_ANG_NOW
+j ra
+
+WriteToDisp: 
+s VERT_DISP_NOW Setting VERT_ANG_NOW
+s HORI_DISP_NOW Setting HORI_ANG_NOW
+s HORI_DISP_CURRECT Setting HORI_ANG_CORRECT
+s VERT_DISP_CURRECT Setting VERT_ANG_CORRECT
+j ra
+
+SetPanels:
+sb HashPanel Vertical VERT_ANG_CORRECT
+sb HashPanel Horizontal HORI_ANG_CORRECT
+j ra
