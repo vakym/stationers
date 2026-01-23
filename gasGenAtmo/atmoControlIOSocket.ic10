@@ -1,0 +1,88 @@
+alias aNet d0 #сеть
+alias OutAtmoCompressor d1 #Копрессор внешней отмосферы
+alias CoolerVent d2 #Вентиль на кондей
+alias ShortCucleVent d3 #Вентиль короткого круга
+alias OutVent d4 #вентиль для переключения на продувку
+alias ShortCucleCompressor d5 #Компрессор для продувки
+alias recivedPacket r1 #полученный пакет
+alias previousPacket r3 #предыдущий пакет
+alias currentBit r2 #текущий бит, временная переменная
+
+
+main:
+yield
+l recivedPacket aNet Setting
+beq recivedPacket previousPacket end
+move previousPacket recivedPacket
+
+#проверяем нужно-ли включить атмосферный компрессор
+mod currentBit recivedPacket 1000000 # currentBit = recivedPacket mod 1 000 000
+bgeal currentBit 100000 StartOutCompressor # if currentBit >= 100 000 StartOutCompressor
+bltal currentBit 100000 StopOutCompressor # if currentBit < 100 000 StopOutCompressor
+#проверяем клапан на кондей
+mod currentBit recivedPacket 100000 # currentBit = recivedPacket mod 100 000
+bgeal currentBit 10000 OpenCoolerVent  # if currentBit >= 10 000 OpenCoolerVent
+bltal currentBit 10000 CloseCoolerVent  # if currentBit < 10 000 CloseCoolerVent
+
+#проверяем клапан на короткий путь
+mod currentBit recivedPacket 10000 # currentBit = recivedPacket mod 10 000
+bgeal currentBit 1000 OpenShortCucleVent  # if currentBit >= 1000 OpenCoolerVent
+bltal currentBit 1000 CloseShortCucleVent  # if currentBit < 1000 CloseCoolerVent
+
+#проверяем клапан продувки
+mod currentBit recivedPacket 1000 # currentBit = recivedPacket mod 1000
+bgeal currentBit 100 OpenOutVent  # if currentBit >= 100 OpenShortCucleVent
+bltal currentBit 100 CloseOutVent  # if currentBit < 100 CloseShortCucleVent
+
+#проверяем компрессор короткого пути
+mod currentBit recivedPacket 100 # currentBit = recivedPacket mod 10 000
+bgeal currentBit 10 StartShortCucleCompressor  # if currentBit >= 10 000 StartShortCucleCompressor
+bltal currentBit 10 StopShortCucleCompressor  # if currentBit < 10 000 StopShortCucleCompressor
+
+end:
+j main
+
+
+StartOutCompressor:
+s OutAtmoCompressor Setting 10
+s OutAtmoCompressor On 1
+j ra
+
+StopOutCompressor:
+s OutAtmoCompressor Setting 0
+s OutAtmoCompressor On 0
+j ra
+
+OpenCoolerVent:
+s CoolerVent On 1
+j ra
+
+CloseCoolerVent:
+s CoolerVent On 0
+j ra
+
+OpenShortCucleVent:
+s ShortCucleVent On 1
+j ra
+
+CloseShortCucleVent:
+s ShortCucleVent On 0
+j ra
+
+OpenOutVent:
+s OutVent On 1
+j ra
+
+CloseOutVent:
+s OutVent On 0
+j ra
+
+StartShortCucleCompressor:
+s ShortCucleCompressor Setting 10
+s ShortCucleCompressor On 1
+j ra
+
+StopShortCucleCompressor:
+s ShortCucleCompressor Setting 0
+s ShortCucleCompressor On 0
+j ra

@@ -1,29 +1,24 @@
 alias GasData d0 #датчик газа датчик
-alias OutAtmoCompressor d1 #Копрессор внешней отмосферы
-alias CoollerVent d2 #Вентиль на кондей
-alias ShortCucleVent d3 #Вентиль короткого круга
-alias OutVent d4 #вентиль для переключения на продувку
-alias ShorCucleCompressor d5 #Компрессор для продувки
+alias aNet d5 #Сеть
 alias TargetPressure r1 #целевое давление
-alias TComppressorStart r2 #температура старта компрессора
-alias TShortCucleStart r3 #температура старта короткого круга
 alias Tnow r4 #текущая температура
 alias PressureNow r5 #текущее давление
+alias defaultPacket r14 #дефолтный пакет для сети в которм все выключено
+alias currentPacket r13 #текущий пакет для отправки
+alias currentBit r12 #регистр в который записывает необходимое значение бита, временная переменная.
+alias previousPacket r11
 
 #загружаем константы
+move defaultPacket 1000000
 move TargetPressure 50
-move TComppressorStart 15
-move TShortCucleStart 0
 
 main:
 yield
+move currentPacket defaultPacket
 jal LoadData #текущие показания
-bgt PressureNow TargetPressure next #если если текущее давление больше заданного
-jal StartOutCompressor
-next:
-bgt TargetPressure PressureNow next2
-jal StopOutCompressor
-next2:
+bgtal PressureNow TargetPressure StopOutCompressorCommand #если если текущее давление больше заданного записываем остановку внешнего компрессора
+bgtal TargetPressure PressureNow StartOutCompressorCommand #если если заданное давление больше текущего записываем старт внешнего компрессора
+jal SendData
 j main
 
 #загружаем текущие данные по атмосфере
@@ -32,14 +27,31 @@ l Tnow GasData Temperature
 l PressureNow GasData Pressure
 j ra
 
+SendData:
+beq currentPacket previousPacket endsend
+move previousPacket currentPacket
+s aNet Setting currentPacket
+endsend:
+j ra
+
 #Запускаем компрессор
-StartOutCompressor:
-s OutAtmoCompressor On 1
-s OutAtmoCompressor Setting 10
+#1X00000
+#x = 1 включить компрессор
+#x = 0 выключить компрессор
+StartOutCompressorCommand:
+mod currentBit currentPacket 1000000 # currentBit = currentPacket mod 1 000 000
+bge currentBit 100000 endStartAtmoComp # currentBit > 100 000
+add currentPacket currentPacket 100000 #currentPacket += 100 000
+endStartAtmoComp:
 j ra
 
 #Останавливаем компрессор
-StopOutCompressor:
-s OutAtmoCompressor On 0
-s OutAtmoCompressor Setting 0
+#1X00000
+#x = 1 включить компрессор
+#x = 0 выключить компрессор
+StopOutCompressorCommand:
+mod currentBit currentPacket 1000000 # currentBit = currentPacket mod 1 000 000
+ble currentBit 100000 endStopAtmoComp # currentBit <= 100 000
+sub currentPacket currentPacket 100000 # currentPacket -= 100 000
+endStopAtmoComp:
 j ra
