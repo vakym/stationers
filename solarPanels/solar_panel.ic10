@@ -22,13 +22,14 @@ move PanelParkingPosition 0
 
 main:
 yield
-l HasSunNow SolarData Activate
-beq HasSunNow 1 controlSolarPanel #если сейчас светит солнце, то идем сразу в controlSolarPanel для управления панелями
+l HasSunNow SolarData SolarIrradiance
+bgtz HasSunNow controlSolarPanel #если сейчас светит солнце, то идем сразу в controlSolarPanel для управления панелями
 beq PanelParkingPosition 1 end #инчае, если сейчас панели в парковочной позиции, то идем в конец программы
 move VerticalAngleCorrect PanelParkingPositionVert
 move HorizontalAngleCorrect PanelParkingPositionHori
 jal SetPanels
 move PanelParkingPosition 1
+j end
 controlSolarPanel:
 move PanelParkingPosition 0
 jal LoadData

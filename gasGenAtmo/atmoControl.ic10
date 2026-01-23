@@ -1,0 +1,45 @@
+alias GasData d0 #датчик газа датчик
+alias OutAtmoCompressor d1 #Копрессор внешней отмосферы
+alias CoollerVent d2 #Вентиль на кондей
+alias ShortCucleVent d3 #Вентиль короткого круга
+alias OutVent d4 #вентиль для переключения на продувку
+alias ShorCucleCompressor d5 #Компрессор для продувки
+alias TargetPressure r1 #целевое давление
+alias TComppressorStart r2 #температура старта компрессора
+alias TShortCucleStart r3 #температура старта короткого круга
+alias Tnow r4 #текущая температура
+alias PressureNow r5 #текущее давление
+
+#загружаем константы
+move TargetPressure 50
+move TComppressorStart 15
+move TShortCucleStart 0
+
+main:
+yield
+jal LoadData #текущие показания
+bgt PressureNow TargetPressure next #если если текущее давление больше заданного
+jal StartOutCompressor
+next:
+bgt TargetPressure PressureNow next2
+jal StopOutCompressor
+next2:
+j main
+
+#загружаем текущие данные по атмосфере
+LoadData:
+l Tnow GasData Temperature
+l PressureNow GasData Pressure
+j ra
+
+#Запускаем компрессор
+StartOutCompressor:
+s OutAtmoCompressor On 1
+s OutAtmoCompressor Setting 10
+j ra
+
+#Останавливаем компрессор
+StopOutCompressor:
+s OutAtmoCompressor On 0
+s OutAtmoCompressor Setting 0
+j ra
