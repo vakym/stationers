@@ -1,0 +1,73 @@
+alias GasData d0 #датчик газа
+alias HOCompressor d1
+alias HOTank d2
+alias NCompressor d4
+alias NTank d5
+alias Delta r1
+alias TemperatureNow r2
+alias HOTemperatureNow r3
+alias NTemperatureNow r4
+alias MinHOTemperature r5
+alias MinNTemperature r6
+
+
+move Delta 10
+move MinHOTemperature 196
+move MinNTemperature 191
+
+main:
+jal LoadData
+bgeal HOTemperatureNow MinHOTemperature RunHOCompressorIfNeeded #HOTemperatureNow >= MinHOTemperature => RunHOCompressorIfNeeded
+jal StopHOCompressorIfNeeded
+
+bgeal NTemperatureNow MinNTemperature RunNCompressorIfNeeded #NTemperatureNow >= MinNTemperature => RunNCompressorIfNeeded
+jal StopNCompressorIfNeeded
+
+j main
+
+
+LoadData:
+l TemperatureNow GasData Temperature
+l HOTemperatureNow HOTank Temperature
+l NTemperatureNow NTank Temperature
+j ra
+
+RunHOCompressorIfNeeded:
+sub r7 HOTemperatureNow Delta
+bgeal r7 TemperatureNow RunHOCompressor #(HOTemperatureNow - Delta) >= TemperatureNow=> RunHOCompressor
+j ra
+
+StopHOCompressorIfNeeded:
+sub r7 HOTemperatureNow Delta
+bgeal TemperatureNow r7 StopHOCompressor #TemperatureNow >= (HOTemperatureNow - Delta) => StopHOCompressor
+j ra
+
+RunHOCompressor:
+s HOCompressor Setting 100
+s HOCompressor On 1
+j ra
+
+StopHOCompressor:
+s HOCompressor Setting 0
+s HOCompressor On 0
+j ra
+
+RunNCompressorIfNeeded:
+sub r7 NTemperatureNow Delta
+bgeal r7 TemperatureNow RunNCompressor #(NTemperatureNow - Delta) >= TemperatureNow=> RunNCompressor
+j ra
+
+StopNCompressorIfNeeded:
+sub r7 NTemperatureNow Delta
+bgeal TemperatureNow r7 StopNCompressor #TemperatureNow >= (NTemperatureNow - Delta) => StopNCompressor
+j ra
+
+RunNCompressor:
+s NCompressor Setting 100
+s NCompressor On 1
+j ra
+
+StopNCompressor:
+s NCompressor Setting 0
+s NCompressor On 0
+j ra

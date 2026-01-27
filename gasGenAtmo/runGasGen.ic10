@@ -1,0 +1,79 @@
+#если есть топливо
+#если температура топлива не больше N
+#если есть газ для охлаждения
+#если температура газа не больше N
+#если генератор уже не запущен
+#код ошибки
+#Кол-во заряда
+alias GasGen d0
+alias HOTank d1
+alias NTank d2
+alias Battary d3
+alias ANet d4
+alias ManualRunButton d5
+alias MinCharge r1
+alias SholdBeRun r2
+alias CanBeRun r3
+alias CurrentBattaryCharge r4
+alias CurrentManualButtonStatus r5
+alias Has95 r6
+alias DefaultPacket r14 #дефолтный пакет для сети в которм все выключено
+alias CurrentPacket r13 #текущий пакет для отправки
+alias CurrentGenStatus r12
+alias GasGenHasError r11
+
+#загружаем константы
+move defaultPacket 1000000
+move MinCharge 50
+move Has95 1
+
+main:
+jal LoadData
+jal GenSholdBeRun
+jal GenCanBeRun
+beqzal SholdBeRun StopGen
+beqal CanBeRun 1 StartGen #if CanBeRun is True Then StartGen else SetupError
+write:
+jal WritePacketIfNeeded
+end:
+j main
+
+LoadData:
+l CurrentManualButtonStatus ManualRunButton Setting #On/Off???
+l CurrentBattaryCharge Battary Setting #?????
+j ra
+
+# (CurrentBattaryCharge <= 50 and Has95% = True) or ManualRunButton = True
+GenSholdBeRun:
+beq CurrentManualButtonStatus 1 setRun # if ManualRunButton = true then run
+bge MinCharge CurrentBattaryCharge setBattayRun #if MinCharge > CurrentBattaryCharge then setRun
+beq Has95 0 setRun
+j setStop
+setBattayRun:
+jal setRun
+move Has95 0
+j endGenSholdBeRun
+setRun:
+move SholdBeRun 1
+j endGenSholdBeRun
+setStop:
+move SholdBeRun 0
+move Has95 1
+j endGenSholdBeRun
+endGenSholdBeRun:
+j ra
+
+GenCanBeRun:
+j ra
+
+StartGen:
+j write
+
+StopGen:
+j end
+
+SetupError:
+j ra
+
+WritePacketIfNeeded:
+j ra

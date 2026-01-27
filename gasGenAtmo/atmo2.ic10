@@ -1,0 +1,51 @@
+alias GasData d0 #датчик газа
+alias ActiveVent d1 #активная вентиляция в кубе
+alias ActiveOutVent d2
+alias TargetPressure r1 #целевое давление
+alias TargetTemp r2 #целевое давление
+alias Tnow r4 #текущая температура
+alias PressureNow r5 #текущее давление
+
+#загружаем константы
+move TargetTemp 283
+move TargetPressure 50
+s ActiveVent PressureExternal 50
+s ActiveVent On 0
+s ActiveOutVent On 0
+
+main:
+yield
+jal LoadData
+bgtal Tnow TargetTemp RunVents # Tnow > TargetTemp => RunVents
+bgeal TargetPressure PressureNow StartVent # TargetPressure >= PressureNow => StartVent
+bgeal TargetTemp Tnow StopVents # TargetTemp >= Tnow => StopVent
+bgtal PressureNow TargetPressure StopVent # PressureNow > TargetPressure => StopVent
+end:
+j main
+
+#загружаем текущие данные по атмосфере
+LoadData:
+l Tnow GasData Temperature
+l PressureNow GasData Pressure
+max PressureNow PressureNow 0
+max Tnow Tnow 0
+j ra
+
+
+RunVents:
+s ActiveVent On 1
+s ActiveOutVent On 1
+j ra
+
+StopVents:
+s ActiveVent On 0
+s ActiveOutVent On 0
+j ra
+
+StartVent:
+s ActiveVent On 1
+j ra
+
+StopVent:
+s ActiveVent On 0
+j ra
