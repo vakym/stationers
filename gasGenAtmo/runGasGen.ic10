@@ -45,7 +45,7 @@ j ra
 
 # (CurrentBattaryCharge <= 50 and Has95% = True) or ManualRunButton = True
 GenSholdBeRun:
-beq CurrentManualButtonStatus 1 setRun # if ManualRunButton = true then run
+beq CurrentManualButtonStatus 1 setRun # if ManualRunButton = true then setRun
 bge MinCharge CurrentBattaryCharge setBattayRun #if MinCharge > CurrentBattaryCharge then setRun
 beq Has95 0 setRun
 j setStop

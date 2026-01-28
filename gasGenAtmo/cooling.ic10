@@ -9,6 +9,8 @@ alias HOTemperatureNow r3
 alias NTemperatureNow r4
 alias MinHOTemperature r5
 alias MinNTemperature r6
+alias THOWithDelta r7
+alias TNWithDelta r8
 
 
 move Delta 10
@@ -17,7 +19,7 @@ move MinNTemperature 191
 
 main:
 jal LoadData
-bgeal HOTemperatureNow MinHOTemperature RunHOCompressorIfNeeded #HOTemperatureNow >= MinHOTemperature => RunHOCompressorIfNeeded
+bgeal HOTemperatureNow MinHOTemperature RunHOCompressorIfNeeded #HOTemperatureNow >= MinHOTemperature => RunHOCompressorIfNeeded 256
 jal StopHOCompressorIfNeeded
 
 bgeal NTemperatureNow MinNTemperature RunNCompressorIfNeeded #NTemperatureNow >= MinNTemperature => RunNCompressorIfNeeded
@@ -33,13 +35,17 @@ l NTemperatureNow NTank Temperature
 j ra
 
 RunHOCompressorIfNeeded:
-sub r7 HOTemperatureNow Delta
-bgeal r7 TemperatureNow RunHOCompressor #(HOTemperatureNow - Delta) >= TemperatureNow=> RunHOCompressor
+sub THOWithDelta HOTemperatureNow Delta
+push ra
+bgeal THOWithDelta TemperatureNow RunHOCompressor #(HOTemperatureNow - Delta) >= TemperatureNow=> RunHOCompressor
+pop ra
 j ra
 
 StopHOCompressorIfNeeded:
-sub r7 HOTemperatureNow Delta
-bgeal TemperatureNow r7 StopHOCompressor #TemperatureNow >= (HOTemperatureNow - Delta) => StopHOCompressor
+sub THOWithDelta HOTemperatureNow Delta
+push ra
+bgeal TemperatureNow THOWithDelta StopHOCompressor #TemperatureNow >= (HOTemperatureNow - Delta) => StopHOCompressor 
+pop ra
 j ra
 
 RunHOCompressor:
@@ -53,13 +59,17 @@ s HOCompressor On 0
 j ra
 
 RunNCompressorIfNeeded:
-sub r7 NTemperatureNow Delta
-bgeal r7 TemperatureNow RunNCompressor #(NTemperatureNow - Delta) >= TemperatureNow=> RunNCompressor
+sub TNWithDelta NTemperatureNow Delta
+push ra
+bgeal TNWithDelta TemperatureNow RunNCompressor #(NTemperatureNow - Delta) >= TemperatureNow=> RunNCompressor
+pop ra
 j ra
 
 StopNCompressorIfNeeded:
-sub r7 NTemperatureNow Delta
-bgeal TemperatureNow r7 StopNCompressor #TemperatureNow >= (NTemperatureNow - Delta) => StopNCompressor
+sub TNWithDelta NTemperatureNow Delta
+push ra
+bgeal TemperatureNow TNWithDelta StopNCompressor #TemperatureNow >= (NTemperatureNow - Delta) => StopNCompressor
+pop ra
 j ra
 
 RunNCompressor:
